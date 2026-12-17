@@ -1,1 +1,13 @@
 project.manifest = manifest.xml
+
+# XML/JSON definitions are versioned in data/. They point to the images and
+# fonts in resources/, which are not versioned (see README).
+base.resourcePath = data
+
+# One Layout module per screen size (see source-layout/).
+base.sourcePath = source;source-layout/round-240
+round-208x208.sourcePath = source;source-layout/round-208
+round-218x218.sourcePath = source;source-layout/round-218
+round-260x260.sourcePath = source;source-layout/round-260
+round-280x280.sourcePath = source;source-layout/round-280
+rectangle-240x240.sourcePath = source;source-layout/rectangle-240

@@ -1,0 +1,32 @@
+<settings>
+
+	<setting propertyKey="@Properties.YourPokemon" title="@Strings.YourPokemon">
+		<settingConfig type="list">
+			<listEntry value="0">@Strings.Pikachu</listEntry>
+			<listEntry value="1">@Strings.Squirtle</listEntry>
+			<listEntry value="2">@Strings.Flareon</listEntry>
+			<listEntry value="3">@Strings.Mew</listEntry>
+			<listEntry value="4">@Strings.Mewtwo</listEntry>
+			<!-- 
+			<listEntry value="1">@Strings.Eevee</listEntry>
+			 -->
+		</settingConfig>
+	</setting>
+
+	<setting propertyKey="@Properties.CustomName" title="@Strings.CustomName">
+		<settingConfig type="alphaNumeric" maxLength="8" errorMessage="@Strings.NameTooLong"/>
+	</setting>
+
+	<setting propertyKey="@Properties.ShowDate" title="@Strings.ShowDate">
+		<settingConfig type="boolean"/>
+	</setting>
+
+	<setting propertyKey="@Properties.ShowSteps" title="@Strings.ShowSteps">
+		<settingConfig type="boolean"/>
+	</setting>
+
+	<setting propertyKey="@Properties.AppVersion" title="@Strings.AppVersionTitle">
+		<settingConfig type="alphaNumeric" readonly="true"/>
+	</setting>
+	
+</settings>

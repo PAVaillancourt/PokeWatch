@@ -1,33 +1,30 @@
 using Toybox.Application;
-//using Toybox.WatchUi;
+using Toybox.WatchUi;
 
 class PokeWatchApp extends Application.AppBase {
 
-	var pokeView;
-	
+    var pokeView;
+
     function initialize() {
         AppBase.initialize();
     }
 
-    // onStart() is called on application start up
     function onStart(state) {
     }
 
-    // onStop() is called when your application is exiting
     function onStop(state) {
     }
 
-    // Return the initial view of your application here
     function getInitialView() {
-    	pokeView = new PokeWatchView();
-    	onSettingsChanged();
+        pokeView = new PokeWatchView();
         return [ pokeView ];
     }
 
     // New app settings have been received so trigger a UI update
     function onSettingsChanged() {
-    	pokeView.onSettingsChanged();
+        if (pokeView != null) {
+            pokeView.onSettingsChanged();
+        }
         WatchUi.requestUpdate();
     }
-
 }

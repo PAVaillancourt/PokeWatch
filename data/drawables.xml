@@ -1,0 +1,41 @@
+<!--
+    Bitmap definitions. The image files themselves live in ../resources/
+    (not versioned, see README). automaticPalette makes the compiler build a
+    palette from the colors actually used, which cuts runtime memory 2-6x
+    without changing any pixel (dithering must stay off, or the compiler
+    speckles colors that are not in the device palette).
+-->
+<drawables>
+    <!-- source: http://www.pokestadium.com/tools/sprites -->
+    <bitmap id="LauncherIcon" filename="../resources/drawables/launcher_icon.png" />
+
+    <!-- Opponents -->
+    <bitmap id="charmander" filename="../resources/drawables/charmander.png" automaticPalette="true" dithering="none" />
+    <bitmap id="bulbasaur" filename="../resources/drawables/bulbasaur.png" automaticPalette="true" dithering="none" />
+    <bitmap id="squirtle" filename="../resources/drawables/squirtle.png" automaticPalette="true" dithering="none" />
+    <bitmap id="ivysaur" filename="../resources/drawables/ivysaur.png" automaticPalette="true" dithering="none" />
+    <bitmap id="wartortle" filename="../resources/drawables/wartortle.png" automaticPalette="true" dithering="none" />
+    <bitmap id="charizard" filename="../resources/drawables/charizard.png" automaticPalette="true" dithering="none" />
+    <bitmap id="blastoise" filename="../resources/drawables/blastoise.png" automaticPalette="true" dithering="none" />
+    <bitmap id="missingno" filename="../resources/drawables/missingno.png" automaticPalette="true" dithering="none" />
+
+    <!-- Player pokemon -->
+    <bitmap id="pikachuBack" filename="../resources/drawables/pikachuBack.png" automaticPalette="true" dithering="none" />
+    <bitmap id="squirtleBack" filename="../resources/drawables/squirtleBack.png" automaticPalette="true" dithering="none" />
+    <bitmap id="flareonBack" filename="../resources/drawables/flareonBack.png" automaticPalette="true" dithering="none" />
+    <bitmap id="mewBack" filename="../resources/drawables/mewBack.png" automaticPalette="true" dithering="none" />
+    <bitmap id="mewtwoBack" filename="../resources/drawables/mewtwoBack.png" automaticPalette="true" dithering="none" />
+
+    <!-- Attacks -->
+    <bitmap id="thunderbolts" filename="../resources/drawables/thunderbolts.png" automaticPalette="true" dithering="none" />
+    <bitmap id="emberSmall" filename="../resources/drawables/emberSmall.png" automaticPalette="true" dithering="none" />
+    <bitmap id="emberBig" filename="../resources/drawables/emberBig.png" automaticPalette="true" dithering="none" />
+
+    <!-- Interface -->
+    <bitmap id="healthEmpty" filename="../resources/drawables/health_empty.png" automaticPalette="true" dithering="none" />
+    <bitmap id="halfBorderEnemy" filename="../resources/drawables/half_border_enemy.png" automaticPalette="true" dithering="none" />
+    <bitmap id="halfBorderSelf" filename="../resources/drawables/half_border_self.png" automaticPalette="true" dithering="none" />
+    <bitmap id="boxBall" filename="../resources/drawables/box_ball.png" automaticPalette="true" dithering="none" />
+    <bitmap id="pokeball" filename="../resources/drawables/pokeball.png" automaticPalette="true" dithering="none" />
+    <bitmap id="pokeballOpening" filename="../resources/drawables/pokeball_opening.png" automaticPalette="true" dithering="none" />
+</drawables>

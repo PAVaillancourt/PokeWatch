@@ -1,0 +1,11 @@
+<properties>
+	<property id="YourPokemon" type="number">0</property>
+	
+	<property id="CustomName" type="string"></property>
+
+	<property id="ShowDate" type="boolean">false</property>
+	
+	<property id="ShowSteps" type="boolean">false</property>
+
+	<property id="AppVersion" type="string">1.6.0</property>
+</properties>

@@ -1,0 +1,17 @@
+<strings>
+    <string id="AppName">PokeWatch</string>
+    <string id="AppVersionTitle">App Version</string>
+    
+    <string id="YourPokemon">Select your Pokemon</string>
+    <string id="Pikachu">Pikachu</string>
+    <string id="Mewtwo">Mewtwo</string>
+    <string id="Mew">Mew</string>
+    <string id="Squirtle">Squirtle</string>
+    <string id="Flareon">Flareon</string>
+    
+    <string id="CustomName">(Optional) Input a custom name for your Pokemon (max. 8 characters)</string>
+    <string id="NameTooLong">The name you provided is too long (max. 8 characters)</string>
+    
+    <string id="ShowDate">Check the box to show the date.</string>
+    <string id="ShowSteps">Check the box to show the number of steps.</string>
+</strings>

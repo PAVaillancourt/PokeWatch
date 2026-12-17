@@ -1,0 +1,29 @@
+<!--
+    Pokemon data, loaded on demand (only the pokemon on screen is in memory).
+    Each entry must also be listed in source/Pokedex.mc, with its bitmap.
+
+    Opponents: [name, level, dx, dy]
+    Player:    [name, attack, dx, dy]   attack: 0 Thunder, 1 Bubble, 2 Ember, 3 Psywave
+    dx/dy are pixel offsets from the layout's OPP_X/OPP_Y or SELF_X/SELF_Y anchor.
+-->
+<resources>
+    <!-- Opponents, tier 0 (under 1/3 of step goal) -->
+    <jsonData id="charmander">["Charmander", 4, 20, 5]</jsonData>
+    <jsonData id="bulbasaur">["Bulbasaur", 15, 10, 0]</jsonData>
+    <jsonData id="squirtle">["Squirtle", 8, 10, 5]</jsonData>
+    <!-- tier 1 (1/3 to 2/3) -->
+    <jsonData id="ivysaur">["Ivysaur", 16, 0, 0]</jsonData>
+    <jsonData id="wartortle">["Wartortle", 23, 0, 0]</jsonData>
+    <!-- tier 2 (2/3 to 2x) -->
+    <jsonData id="charizard">["Charizard", 42, 0, 0]</jsonData>
+    <jsonData id="blastoise">["Blastoise", 69, 0, 0]</jsonData>
+    <!-- tier 3 (2x step goal and more) -->
+    <jsonData id="missingno">["Missingno", 99, 0, 0]</jsonData>
+
+    <!-- Player pokemon, in the order of the YourPokemon setting -->
+    <jsonData id="pikachuBack">["Pikachu", 0, 0, 0]</jsonData>
+    <jsonData id="squirtleBack">["Squirtle", 1, 7, 11]</jsonData>
+    <jsonData id="flareonBack">["Flareon", 2, 6, 2]</jsonData>
+    <jsonData id="mewBack">["Mew", 3, -5, -15]</jsonData>
+    <jsonData id="mewtwoBack">["Mewtwo", 3, 6, 2]</jsonData>
+</resources>

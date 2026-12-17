@@ -1,0 +1,8 @@
+<!-- Font files live in ../resources/fonts/ (not versioned). Filters keep only the glyphs we draw. -->
+<fonts>
+  <font id="pokeTime" filename="../resources/fonts/poke_font_22.fnt" antialias="true" filter="0123456789:"/>
+  <!-- Pokemon names, always upper-cased; custom names are alphanumeric -->
+  <font id="pokeTextMedium" filename="../resources/fonts/poke_font_16.fnt" antialias="true" filter="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"/>
+  <font id="pokeTextSmall" filename="../resources/fonts/poke_font_11.fnt" antialias="true"/>
+  <font id="pokeTextTinyBold" filename="../resources/fonts/poke_font_8_bold.fnt" antialias="true" filter="HP:"/>
+</fonts>
