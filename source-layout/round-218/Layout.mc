@@ -9,6 +9,7 @@ module Layout {
     const STEPS_Y = 36;  // Top of the step count text
     const BOX_X = 27;  // Left edge of the left text box ball (right ball is mirrored)
     const BOX_Y = 172;  // Top of the text box balls; text lines are at BOX_Y + TEXT_DY1/TEXT_DY2
+    const BOX_Y2 = 0;  // Rectangular screens only
     const ARC_START = 225;  // Text box bottom arc, start angle (degrees)
     const ARC_END = 315;  // Text box bottom arc, end angle
     const ARC_R1 = 105;  // Outer (2px) arc radius

@@ -516,13 +516,14 @@ class PokeWatchView extends Ui.WatchFace {
         dc.drawBitmap(x + 27, y + 32, healthEmpty);
     }
 
-    // Draws the player's pokemon and its info block; level follows the step goal
+    // Draws the player's pokemon and its info block. Like in Gen 1, the
+    // level goes from 4 to 100; it reaches 100 with the step goal.
     function drawSelf(dc) {
         var x = Layout.SELF_HUD_X;
         var y = Layout.SELF_HUD_Y;
-        var level = getStepProgress(99);
-        if (level > 99) {
-            level = 99;
+        var level = getStepProgress(100);
+        if (level > 100) {
+            level = 100;
         } else if (level < 4) {
             level = 4;
         }
@@ -559,8 +560,9 @@ class PokeWatchView extends Ui.WatchFace {
         dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_TRANSPARENT);
     }
 
-    // Text box at the bottom: a line between two balls, closed by a double
-    // arc on round screens or a double frame on rectangular ones.
+    // Text box at the bottom. Round screens: a line between two balls,
+    // closed by a double arc. Rectangular screens: a double frame with a
+    // ball in each corner. Double lines are thick inside, thin outside.
     function drawInfoBox(dc) {
         var ballW = boxBall.getWidth();
         var ballH = boxBall.getHeight();
@@ -568,30 +570,35 @@ class PokeWatchView extends Ui.WatchFace {
         var rightX = canvasW - Layout.BOX_X - ballW;
         var y = Layout.BOX_Y;
 
-        dc.setPenWidth(2);
-        dc.drawLine(leftX + ballW, y + ballH / 2 + 1, rightX, y + ballH / 2 + 1);
         if (Layout.ROUND) {
+            dc.setPenWidth(2);
+            dc.drawLine(leftX + ballW, y + ballH / 2 + 1, rightX, y + ballH / 2 + 1);
             dc.drawArc(canvasW / 2, canvasH / 2, Layout.ARC_R1, Gfx.ARC_COUNTER_CLOCKWISE, Layout.ARC_START, Layout.ARC_END);
-        } else {
-            drawFrame(dc, leftX + ballW / 2, y + ballH, rightX + ballW / 2, canvasH - 4);
-        }
-
-        dc.setPenWidth(1);
-        dc.drawLine(leftX + ballW - 1, y + ballH / 2 - 2, rightX + 1, y + ballH / 2 - 2);
-        if (Layout.ROUND) {
+            dc.setPenWidth(1);
+            dc.drawLine(leftX + ballW - 1, y + ballH / 2 - 2, rightX + 1, y + ballH / 2 - 2);
             dc.drawArc(canvasW / 2, canvasH / 2, Layout.ARC_R2, Gfx.ARC_COUNTER_CLOCKWISE, Layout.ARC_START, Layout.ARC_END);
         } else {
-            drawFrame(dc, leftX + ballW / 2 + 3, y + ballH, rightX + ballW / 2 - 3, canvasH - 7);
+            var bottomY = Layout.BOX_Y2;
+            var midH = ballH / 2;
+            var midW = ballW / 2;
+
+            dc.setPenWidth(2);
+            dc.drawLine(leftX + ballW, y + midH + 1, rightX, y + midH + 1);                     // top
+            dc.drawLine(leftX + ballW, bottomY + midH - 1, rightX, bottomY + midH - 1);         // bottom
+            dc.drawLine(leftX + midW + 1, y + ballH, leftX + midW + 1, bottomY);                // left
+            dc.drawLine(rightX + midW - 1, y + ballH, rightX + midW - 1, bottomY);              // right
+
+            dc.setPenWidth(1);
+            dc.drawLine(leftX + ballW - 1, y + midH - 2, rightX + 1, y + midH - 2);
+            dc.drawLine(leftX + ballW - 1, bottomY + midH + 2, rightX + 1, bottomY + midH + 2);
+            dc.drawLine(leftX + midW - 2, y + ballH - 1, leftX + midW - 2, bottomY + 1);
+            dc.drawLine(rightX + midW + 2, y + ballH - 1, rightX + midW + 2, bottomY + 1);
+
+            dc.drawBitmap(leftX, bottomY, boxBall);
+            dc.drawBitmap(rightX, bottomY, boxBall);
         }
 
         dc.drawBitmap(leftX, y, boxBall);
         dc.drawBitmap(rightX, y, boxBall);
-    }
-
-    // Left side, bottom and right side of a rectangle
-    function drawFrame(dc, left, top, right, bottom) {
-        dc.drawLine(left, top, left, bottom);
-        dc.drawLine(left, bottom, right, bottom);
-        dc.drawLine(right, bottom, right, top);
     }
 }

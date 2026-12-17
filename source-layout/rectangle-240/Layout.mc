@@ -7,8 +7,9 @@ module Layout {
     const TIME_Y = 18;  // Top of the time text (centered horizontally)
     const DATE_Y = 8;  // Top of the date text
     const STEPS_Y = 40;  // Top of the step count text
-    const BOX_X = 6;  // Left edge of the left text box ball (right ball is mirrored)
+    const BOX_X = 4;  // Left edge of the left text box ball (right ball is mirrored)
     const BOX_Y = 190;  // Top of the text box balls; text lines are at BOX_Y + TEXT_DY1/TEXT_DY2
+    const BOX_Y2 = 222;  // Top of the bottom corner balls
     const ARC_START = 0;  // Text box bottom arc, start angle (degrees)
     const ARC_END = 0;  // Text box bottom arc, end angle
     const ARC_R1 = 0;  // Outer (2px) arc radius
