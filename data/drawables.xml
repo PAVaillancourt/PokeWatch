@@ -1,9 +1,9 @@
 <!--
     Bitmap definitions. The image files themselves live in ../resources/
     (not versioned, see README). automaticPalette makes the compiler build a
-    palette from the colors actually used, which cuts runtime memory 2-6x
-    without changing any pixel (dithering must stay off, or the compiler
-    speckles colors that are not in the device palette).
+    palette from the colors actually used, which cuts runtime memory 2-6x.
+    Dithering is off on purpose: colors outside the device palette snap to
+    the nearest one (flat, Game Boy-like) instead of a checkered pattern.
 -->
 <drawables>
     <!-- source: http://www.pokestadium.com/tools/sprites -->
