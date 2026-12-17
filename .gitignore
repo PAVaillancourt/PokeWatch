@@ -1,4 +1,5 @@
 bin/
-resources/drawables/
-resources/fonts/
+resources*/
 *.iq
+.DS_Store
+.specstory/
