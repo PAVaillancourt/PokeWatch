@@ -18,7 +18,7 @@ module Layout {
     const OPP_X = 135;  // Opponent sprite anchor; each pokemon adds its own dx/dy (data/pokedex.xml)
     const OPP_Y = 44;
     const SELF_X = 22;  // Player sprite anchor; each pokemon adds its own dx/dy
-    const SELF_Y = 118;
+    const SELF_Y = 116;
     const OPP_HUD_X = 18;  // Opponent name/level/HP block
     const OPP_HUD_Y = 50;
     const SELF_HUD_X = 80;  // Player name/level/HP block
