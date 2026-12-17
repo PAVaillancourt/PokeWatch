@@ -52,6 +52,7 @@ class PokeWatchView extends Ui.WatchFace {
     var pokeTextMedium = null;
     var pokeTextSmall = null;
     var pokeTextTinyBold = null;
+    var pokeTextBox = null;
 
     // Settings
     var settingsChanged = true;
@@ -68,8 +69,14 @@ class PokeWatchView extends Ui.WatchFace {
         canvasH = dc.getHeight();
 
         pokeTime = Ui.loadResource(Rez.Fonts.pokeTime);
-        pokeTextMedium = Ui.loadResource(Rez.Fonts.pokeTextMedium);
         pokeTextSmall = Ui.loadResource(Rez.Fonts.pokeTextSmall);
+        if (Layout.SMALL_FONTS) {
+            pokeTextMedium = Ui.loadResource(Rez.Fonts.pokeTextMediumSmall);
+            pokeTextBox = Ui.loadResource(Rez.Fonts.pokeTextBoxSmall);
+        } else {
+            pokeTextMedium = Ui.loadResource(Rez.Fonts.pokeTextMedium);
+            pokeTextBox = pokeTextSmall;
+        }
         pokeTextTinyBold = Ui.loadResource(Rez.Fonts.pokeTextTinyBold);
 
         boxBall = Ui.loadResource(Rez.Drawables.boxBall);
@@ -370,9 +377,9 @@ class PokeWatchView extends Ui.WatchFace {
 
     // Writes one or two lines of text in the text box
     function writeLines(dc, line1, line2) {
-        dc.drawText(canvasW / 2, Layout.BOX_Y + Layout.TEXT_DY1, pokeTextSmall, line1, Gfx.TEXT_JUSTIFY_CENTER);
+        dc.drawText(canvasW / 2, Layout.BOX_Y + Layout.TEXT_DY1, pokeTextBox, line1, Gfx.TEXT_JUSTIFY_CENTER);
         if (line2 != null) {
-            dc.drawText(canvasW / 2, Layout.BOX_Y + Layout.TEXT_DY2, pokeTextSmall, line2, Gfx.TEXT_JUSTIFY_CENTER);
+            dc.drawText(canvasW / 2, Layout.BOX_Y + Layout.TEXT_DY2, pokeTextBox, line2, Gfx.TEXT_JUSTIFY_CENTER);
         }
     }
 
@@ -508,12 +515,13 @@ class PokeWatchView extends Ui.WatchFace {
         var y = Layout.OPP_HUD_Y;
 
         drawHealth(dc, x + 29, y + 34, healthRemaining, 0.1, 0.21);
-        dc.drawBitmap(opponent.x, opponent.y + yOffset, opponent.bitmap);
         dc.drawText(x, y, pokeTextMedium, opponent.name.toUpper(), Gfx.TEXT_JUSTIFY_LEFT);
         dc.drawText(x + 28, y + 15, pokeTextSmall, ":L" + opponent.level, Gfx.TEXT_JUSTIFY_LEFT);
         dc.drawText(x + 3, y + 30, pokeTextTinyBold, "HP:", Gfx.TEXT_JUSTIFY_LEFT);
         dc.drawBitmap(x - 12, y + 15, halfBorderEnemy);
         dc.drawBitmap(x + 27, y + 32, healthEmpty);
+        // Sprite last: on small screens it can overlap the border's tip
+        dc.drawBitmap(opponent.x, opponent.y + yOffset, opponent.bitmap);
     }
 
     // Draws the player's pokemon and its info block. Like in Gen 1, the

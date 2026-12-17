@@ -3,6 +3,7 @@
 // Selected at build time by monkey.jungle. All values in pixels.
 
 module Layout {
+    const SMALL_FONTS = false;  // Smaller name and text box fonts
     const ROUND = false;
     const TIME_Y = 18;  // Top of the time text (centered horizontally)
     const DATE_Y = 8;  // Top of the date text

@@ -5,4 +5,7 @@
   <font id="pokeTextMedium" filename="../resources/fonts/poke_font_16.fnt" antialias="true" filter="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"/>
   <font id="pokeTextSmall" filename="../resources/fonts/poke_font_11.fnt" antialias="true"/>
   <font id="pokeTextTinyBold" filename="../resources/fonts/poke_font_8_bold.fnt" antialias="true" filter="HP:"/>
+  <!-- Smaller variants, used on 208/218 px screens (Layout.SMALL_FONTS) -->
+  <font id="pokeTextMediumSmall" filename="../resources/fonts/poke_font_12.fnt" antialias="true" filter="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"/>
+  <font id="pokeTextBoxSmall" filename="../resources/fonts/poke_font_10.fnt" antialias="true"/>
 </fonts>
