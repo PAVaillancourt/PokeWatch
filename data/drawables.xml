@@ -4,18 +4,24 @@
     palette from the colors actually used, which cuts runtime memory 2-6x.
     Dithering is off on purpose: colors outside the device palette snap to
     the nearest one (flat, Game Boy-like) instead of a checkered pattern.
--->
+    A few sprites get a hand-picked palette instead: plain nearest-color
+    snapping turned their near-black outlines grey and their reds pink.
+    -->
 <drawables>
     <!-- source: http://www.pokestadium.com/tools/sprites -->
     <bitmap id="LauncherIcon" filename="../resources/drawables/launcher_icon.png" />
 
     <!-- Opponents -->
-    <bitmap id="charmander" filename="../resources/drawables/charmander.png" automaticPalette="true" dithering="none" />
+    <bitmap id="charmander" filename="../resources/drawables/charmander.png" dithering="none">
+        <palette><color>000000</color><color>FF5500</color><color>FFAA55</color><color>FFFFFF</color></palette>
+    </bitmap>
     <bitmap id="bulbasaur" filename="../resources/drawables/bulbasaur.png" automaticPalette="true" dithering="none" />
     <bitmap id="squirtle" filename="../resources/drawables/squirtle.png" automaticPalette="true" dithering="none" />
     <bitmap id="ivysaur" filename="../resources/drawables/ivysaur.png" automaticPalette="true" dithering="none" />
     <bitmap id="wartortle" filename="../resources/drawables/wartortle.png" automaticPalette="true" dithering="none" />
-    <bitmap id="charizard" filename="../resources/drawables/charizard.png" automaticPalette="true" dithering="none" />
+    <bitmap id="charizard" filename="../resources/drawables/charizard.png" dithering="none">
+        <palette><color>000000</color><color>FF5500</color><color>FFAA55</color><color>FFFFFF</color></palette>
+    </bitmap>
     <bitmap id="blastoise" filename="../resources/drawables/blastoise.png" automaticPalette="true" dithering="none" />
     <bitmap id="missingno" filename="../resources/drawables/missingno.png" automaticPalette="true" dithering="none" />
 
@@ -36,6 +42,10 @@
     <bitmap id="halfBorderEnemy" filename="../resources/drawables/half_border_enemy.png" automaticPalette="true" dithering="none" />
     <bitmap id="halfBorderSelf" filename="../resources/drawables/half_border_self.png" automaticPalette="true" dithering="none" />
     <bitmap id="boxBall" filename="../resources/drawables/box_ball.png" automaticPalette="true" dithering="none" />
-    <bitmap id="pokeball" filename="../resources/drawables/pokeball.png" automaticPalette="true" dithering="none" />
-    <bitmap id="pokeballOpening" filename="../resources/drawables/pokeball_opening.png" automaticPalette="true" dithering="none" />
+    <bitmap id="pokeball" filename="../resources/drawables/pokeball.png" dithering="none">
+        <palette><color>000000</color><color>AA5500</color><color>FF5500</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="pokeballOpening" filename="../resources/drawables/pokeball_opening.png" dithering="none">
+        <palette><color>000000</color><color>FF5500</color><color>AAFFFF</color><color>55AAAA</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
 </drawables>
