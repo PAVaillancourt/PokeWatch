@@ -67,13 +67,13 @@ module Pokedex {
 
     // Random opponent of the given tier (0-3); returns its index.
     function randomOpponent(tier) {
-        var starts = tierStart();
+        var starts = tierStart() as Lang.Array<Lang.Number>;
         var first = starts[tier];
         return first + Math.rand() % (starts[tier + 1] - first);
     }
 
     function loadOpponent(idx) {
-        var ids = opponents();
+        var ids = opponents() as Lang.Array;
         var mon = new Mon();
         var data = Ui.loadResource(ids[2 * idx + 1]) as Lang.Array;
         mon.name = data[0];
@@ -86,7 +86,7 @@ module Pokedex {
 
     // Loads the player pokemon; falls back to Pikachu for an unknown index.
     function loadPlayer(idx) {
-        var ids = players();
+        var ids = players() as Lang.Array;
         if (idx == null || idx < 0 || 2 * idx >= ids.size()) {
             idx = 0;
         }

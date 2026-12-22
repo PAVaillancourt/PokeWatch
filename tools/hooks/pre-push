@@ -1,0 +1,10 @@
+#!/bin/bash
+# Runs the static checks before every push. Enable once per clone with:
+#   git config core.hooksPath tools/hooks
+# Skip in an emergency with: git push --no-verify
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if ! python3 tools/check.py; then
+  echo
+  echo "pre-push: tools/check.py failed, push cancelled (git push --no-verify to override)"
+  exit 1
+fi

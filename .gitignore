@@ -3,3 +3,4 @@ resources*/
 *.iq
 .DS_Store
 .specstory/
+__pycache__/

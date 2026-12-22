@@ -137,7 +137,7 @@ class PokeWatchView extends Ui.WatchFace {
                 // A wild pokemon appears!
                 drawOpponent(dc);
                 drawOpeningPokeBall(dc);
-                writeLines(dc, "A wild " + opponent.name, "appeared!");
+                writeLines(dc, "Wild " + opponent.name, "appeared!");
                 if (sceneRepeat2 > 0) {
                     sceneRepeat2--;
                     sceneIdx--;
@@ -321,14 +321,8 @@ class PokeWatchView extends Ui.WatchFace {
 
     // Picks an opponent first based on % of step goal, then randomly
     function selectOpponent() {
-        var progress = getStepProgress(3);
-        var tier;
-        if (progress >= 6) {
-            tier = 3;
-        } else {
-            tier = progress >= 2 ? 2 : progress;
-        }
-        var idx = Pokedex.randomOpponent(tier);
+        var info = ActivityMonitor.getInfo();
+        var idx = Pokedex.randomOpponent(Rules.tier(info.steps, info.stepGoal));
         if (idx != opponentIdx) {
             opponent = null; // Free the old bitmap first
             opponent = Pokedex.loadOpponent(idx);
@@ -336,27 +330,9 @@ class PokeWatchView extends Ui.WatchFace {
         }
     }
 
-    // Returns the step progress scaled to 0..scale (1.0 of the goal = scale)
-    function getStepProgress(scale) {
-        var info = ActivityMonitor.getInfo();
-        var steps = info.steps;
-        var goal = info.stepGoal;
-        if (steps == null || goal == null || goal <= 0) {
-            return 0;
-        }
-        return ((steps.toFloat() / goal.toFloat()) * scale).toNumber();
-    }
-
     function drawTime(dc) {
         var clockTime = Sys.getClockTime();
-        var hour = clockTime.hour;
-        if (!is24Hour) {
-            if (hour == 0) {
-                hour = 12;
-            } else if (hour > 12) {
-                hour = hour - 12;
-            }
-        }
+        var hour = Rules.displayHour(clockTime.hour, is24Hour);
         var timeString = Lang.format("$1$:$2$", [hour, clockTime.min.format("%02d")]);
         dc.drawText(canvasW / 2, Layout.TIME_Y, pokeTime, timeString, Gfx.TEXT_JUSTIFY_CENTER);
     }
@@ -529,12 +505,8 @@ class PokeWatchView extends Ui.WatchFace {
     function drawSelf(dc) {
         var x = Layout.SELF_HUD_X;
         var y = Layout.SELF_HUD_Y;
-        var level = getStepProgress(100);
-        if (level > 100) {
-            level = 100;
-        } else if (level < 4) {
-            level = 4;
-        }
+        var info = ActivityMonitor.getInfo();
+        var level = Rules.level(info.steps, info.stepGoal);
 
         dc.drawText(x, y, pokeTextMedium, pokemonSelf.name.toUpper(), Gfx.TEXT_JUSTIFY_LEFT);
         dc.drawText(x + 50, y + 15, pokeTextSmall, ":L" + level, Gfx.TEXT_JUSTIFY_LEFT);
@@ -549,20 +521,8 @@ class PokeWatchView extends Ui.WatchFace {
 
     // Fills a health bar (empty under emptyBelow). Green above 50%, yellow above yellowMin, red below.
     function drawHealth(dc, x, y, health, emptyBelow, yellowMin) {
-        var width;
-        if (health < emptyBelow) {
-            width = -3;
-        } else {
-            width = (healthEmpty.getWidth() - 6) * health + 2;
-        }
-
-        if (health > 0.5) {
-            dc.setColor(Gfx.COLOR_GREEN, Gfx.COLOR_WHITE);
-        } else if (health > yellowMin) {
-            dc.setColor(Gfx.COLOR_YELLOW, Gfx.COLOR_WHITE);
-        } else {
-            dc.setColor(Gfx.COLOR_RED, Gfx.COLOR_WHITE);
-        }
+        var width = Rules.healthWidth(healthEmpty.getWidth() - 6, health, emptyBelow);
+        dc.setColor(Rules.healthColor(health, yellowMin), Gfx.COLOR_WHITE);
         dc.fillRectangle(x, y, Math.round(width), 2);
 
         dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_TRANSPARENT);
