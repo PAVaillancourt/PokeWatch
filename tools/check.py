@@ -13,6 +13,7 @@ Each check guards against a bug that shipped once:
   layouts    text box lines and HUD names fit on every screen size
   placement  opponent sprites stay on screen and off the time, date,
              steps, their name/level/HP and the player's name
+  pokeballs  the same for both pokeballs, under every opponent
   devices    every product in manifest.xml has a layout for its screen
   pokedex    data/pokedex.xml, source/Pokedex.mc and the settings agree
   version    manifest.xml and the AppVersion property agree
@@ -541,6 +542,38 @@ def check_opponent_placement(fonts, layouts, entries):
                 fail("placement", f"{lname}: {name} {problem} (offset {dx},{dy} in data/pokedex.xml)")
 
 
+def check_pokeballs(fonts, layouts, entries):
+    """The closed and opening pokeballs (drawn as in PokeWatchView.drawPokeBall
+    and drawOpeningPokeBall) stay off the HUDs, the time and the screen edge."""
+    view = (ROOT / "source" / "PokeWatchView.mc").read_text()
+    pokedex = (ROOT / "source" / "Pokedex.mc").read_text()
+    const = lambda src, name: int(re.search(rf"const {name} = (\d+);", src).group(1))
+    files = {b.get("id"): b.get("filename") for b in load_xml(DATA / "drawables.xml")}
+    balls = []
+    for bid, ink_const, dx in (("pokeball", "BALL_INK_BOTTOM", 0), ("pokeballOpening", "OPENING_INK_BOTTOM", 10)):
+        mask = sprite_mask(resource_path(files[bid]))
+        bottom = max(y for _, y in mask)
+        if const(view, ink_const) != bottom:
+            fail("pokeballs", f"{ink_const} is {const(view, ink_const)} in PokeWatchView.mc, "
+                              f"but {bid}'s last ink row is {bottom}")
+        balls.append((bid, mask, dx, const(view, ink_const)))
+    dx_max, dy_max = const(pokedex, "BALL_DX_MAX"), const(pokedex, "BALL_DY_MAX")
+    opponents, _, _ = pokedex_lists()
+    for _, js in opponents:
+        if js not in entries:
+            continue
+        name, _, dx, dy = entries[js]
+        for lname, L in sorted(layouts.items()):
+            bx = L["OPP_X"] + min(max(dx, 0), dx_max)
+            by = L["OPP_Y"] + min(max(dy, 0), dy_max) + 35
+            rects = opponent_obstacles(fonts, L, name)
+            for bid, mask, ox, ink in balls:
+                y = min(by, L["SELF_HUD_Y"] - 2 - ink)
+                problem = sprite_clash(L, mask, bx + ox, y, rects)
+                if problem:
+                    fail("pokeballs", f"{lname}: {bid} under {name} {problem}")
+
+
 # The 64-color palette of the 8-bit MIP watches (Vivoactive 3, fenix 6, ...)
 PALETTE_64 = [(r, g, b) for r in (0, 85, 170, 255) for g in (0, 85, 170, 255) for b in (0, 85, 170, 255)]
 
@@ -599,6 +632,7 @@ def main():
         check_months(fonts)
         check_layouts(fonts, layouts, entries)
         check_opponent_placement(fonts, layouts, entries)
+        check_pokeballs(fonts, layouts, entries)
         check_sprites()
     else:
         warn("resources", "resources/ is missing: font, layout and sprite checks skipped")

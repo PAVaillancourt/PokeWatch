@@ -363,12 +363,23 @@ class PokeWatchView extends Ui.WatchFace {
         writeLines(dc, pokemonSelf.name + " used", Pokedex.attackName(pokemonSelf.attack) + "!");
     }
 
+    // Last ink rows of the pokeball bitmaps (checked by tools/check.py)
+    const BALL_INK_BOTTOM = 20;
+    const OPENING_INK_BOTTOM = 31;
+
+    // Keeps a pokeball's ink 1 px above the player's name, which it would
+    // otherwise touch under small opponents on most screens.
+    function ballTop(y, inkBottom) {
+        var max = Layout.SELF_HUD_Y - 2 - inkBottom;
+        return y < max ? y : max;
+    }
+
     function drawPokeBall(dc) {
-        dc.drawBitmap(opponent.ballX, opponent.ballY + 35, pokeball);
+        dc.drawBitmap(opponent.ballX, ballTop(opponent.ballY + 35, BALL_INK_BOTTOM), pokeball);
     }
 
     function drawOpeningPokeBall(dc) {
-        dc.drawBitmap(opponent.ballX + 10, opponent.ballY + 35, pokeballOpening);
+        dc.drawBitmap(opponent.ballX + 10, ballTop(opponent.ballY + 35, OPENING_INK_BOTTOM), pokeballOpening);
     }
 
     function drawAttack(frame, dc) {
