@@ -322,7 +322,9 @@ class PokeWatchView extends Ui.WatchFace {
     // Picks an opponent first based on % of step goal, then randomly
     function selectOpponent() {
         var info = ActivityMonitor.getInfo();
-        var idx = Pokedex.randomOpponent(Rules.tier(info.steps, info.stepGoal));
+        var idx = Rules.missingno(info.steps, info.stepGoal)
+            ? Pokedex.missingnoIndex()
+            : Pokedex.randomOpponent(Rules.level(info.steps, info.stepGoal));
         if (idx != opponentIdx) {
             opponent = null; // Free the old bitmap first
             opponent = Pokedex.loadOpponent(idx);

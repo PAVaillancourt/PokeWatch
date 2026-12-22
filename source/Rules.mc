@@ -24,14 +24,21 @@ module Rules {
         return lvl;
     }
 
-    // Opponent tier: 0 under 1/3 of the goal, 1 under 2/3, 2 under twice
-    // the goal, 3 (Missingno) at twice the goal and beyond.
-    function tier(steps, goal) {
-        var progress = stepProgress(steps, goal, 3);
-        if (progress >= 6) {
-            return 3;
+    // Missingno shows up at twice the step goal and beyond.
+    function missingno(steps, goal) {
+        return stepProgress(steps, goal, 1) >= 2;
+    }
+
+    // First of the `choices` opponents a player meets, in a list sorted by
+    // level where `atOrBelow` of the `count` opponents are at or below the
+    // player's level: the highest ones among those, or the lowest ones while
+    // fewer than `choices` are.
+    function firstChoice(atOrBelow, count, choices) {
+        var end = atOrBelow < choices ? choices : atOrBelow;
+        if (end > count) {
+            end = count;
         }
-        return progress >= 2 ? 2 : progress;
+        return end - choices;
     }
 
     // Hour as shown on the clock.

@@ -28,20 +28,17 @@ function testLevelWithMissingStepData(logger) {
     return true;
 }
 
-// The opponent tier follows the step goal (an early version could pick an
-// opponent from the wrong tier and draw it over the player's name).
+// Missingno only shows up at twice the step goal, and the player always has
+// the CHOICES opponents nearest its level to meet.
 (:test)
-function testOpponentTierFollowsSteps(logger) {
-    Test.assertEqual(Rules.tier(0, 9000), 0);
-    Test.assertEqual(Rules.tier(2999, 9000), 0);
-    Test.assertEqual(Rules.tier(3000, 9000), 1);
-    Test.assertEqual(Rules.tier(5999, 9000), 1);
-    Test.assertEqual(Rules.tier(6000, 9000), 2);
-    Test.assertEqual(Rules.tier(9000, 9000), 2);
-    Test.assertEqual(Rules.tier(17999, 9000), 2);
-    Test.assertEqual(Rules.tier(18000, 9000), 3);
-    Test.assertEqual(Rules.tier(100000, 9000), 3);
-    Test.assertEqual(Rules.tier(null, null), 0);
+function testOpponentChoice(logger) {
+    Test.assertEqual(Rules.missingno(17999, 9000), false);
+    Test.assertEqual(Rules.missingno(18000, 9000), true);
+    Test.assertEqual(Rules.missingno(null, null), false);
+    Test.assertEqual(Rules.firstChoice(0, 150, 6), 0);
+    Test.assertEqual(Rules.firstChoice(6, 150, 6), 0);
+    Test.assertEqual(Rules.firstChoice(7, 150, 6), 1);
+    Test.assertEqual(Rules.firstChoice(150, 150, 6), 144);
     return true;
 }
 
@@ -73,16 +70,18 @@ function testHealthBar(logger) {
     return true;
 }
 
-// Every opponent loads, and each tier only picks its own opponents.
+// Every opponent loads, levels only go up, and a player at any level meets
+// at least 4 different opponents, none above its level once it can.
 (:test)
 function testPokedexOpponents(logger) {
-    var starts = Pokedex.tierStart();
-    var count = Pokedex.opponents().size() / 2;
-    Test.assertEqual(starts[starts.size() - 1], count);
+    var ids = Pokedex.opponents();
+    var count = ids.size() / Pokedex.ROW;
+    var prev = 0;
     for (var i = 0; i < count; i++) {
         var mon = Pokedex.loadOpponent(i);
         Test.assertMessage(mon.name instanceof Lang.String && mon.name.length() > 0, "opponent " + i + " has no name");
-        Test.assertMessage(mon.level >= 1 && mon.level <= 100, "opponent " + i + " level " + mon.level);
+        Test.assertMessage(mon.level >= prev && mon.level <= 100, "opponent " + i + " level " + mon.level);
+        prev = mon.level;
         Test.assertMessage(mon.bitmap != null, "opponent " + i + " has no bitmap");
         var bdx = mon.ballX - Layout.OPP_X;
         var bdy = mon.ballY - Layout.OPP_Y;
@@ -90,12 +89,18 @@ function testPokedexOpponents(logger) {
             "opponent " + i + " pokeball offset " + bdx + "," + bdy);
         mon = null;
     }
-    for (var tier = 0; tier < 4; tier++) {
-        for (var n = 0; n < 20; n++) {
-            var idx = Pokedex.randomOpponent(tier);
-            Test.assertMessage(idx >= starts[tier] && idx < starts[tier + 1],
-                "tier " + tier + " picked opponent " + idx);
+    Test.assertEqual(Pokedex.loadOpponent(Pokedex.missingnoIndex()).name, "Missingno");
+    var lowest = ids[Pokedex.ROW * (Pokedex.CHOICES - 1) + 2];
+    for (var lvl = 4; lvl <= 100; lvl += 8) {
+        var seen = {};
+        for (var n = 0; n < 40; n++) {
+            var idx = Pokedex.randomOpponent(lvl);
+            var oppLevel = ids[Pokedex.ROW * idx + 2];
+            Test.assertMessage(idx >= 0 && idx < Pokedex.missingnoIndex(), "level " + lvl + " picked opponent " + idx);
+            Test.assertMessage(oppLevel <= lvl || oppLevel <= lowest, "level " + lvl + " met a level " + oppLevel);
+            seen.put(idx, true);
         }
+        Test.assertMessage(seen.size() >= 4, "level " + lvl + " met only " + seen.size() + " opponents");
     }
     return true;
 }

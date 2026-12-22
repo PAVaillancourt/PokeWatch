@@ -126,10 +126,19 @@ def load_layouts():
     return layouts
 
 
+def load_pokedex_raw():
+    return {item.get("id"): json.loads(item.text) for item in load_xml(DATA / "pokedex.xml")}
+
+
 def load_pokedex():
-    entries = {}
-    for item in load_xml(DATA / "pokedex.xml"):
-        entries[item.get("id")] = json.loads(item.text)
+    """data/pokedex.xml entries, with each opponent's level from source/Pokedex.mc
+    put back in: opponents become [name, level, dx, dy] like players' [name, attack, dx, dy]."""
+    entries = load_pokedex_raw()
+    _, _, levels = pokedex_lists()
+    for js, lvl in levels.items():
+        e = entries.get(js)
+        if isinstance(e, list) and len(e) == 3:
+            entries[js] = [e[0], lvl, e[1], e[2]]
     return entries
 
 
@@ -141,12 +150,13 @@ def pokedex_lists():
         m = re.search(r"function\s+%s\s*\(\)\s*\{(.*?)\n    \}" % fn, src, re.S)
         return m.group(1) if m else ""
 
-    def pairs(fn):
+    def rows(fn):
         b = re.sub(r"//[^\n]*", "", body(fn))
-        return re.findall(r"Rez\.Drawables\.(\w+)\s*,\s*Rez\.JsonData\.(\w+)", b)
+        return re.findall(r"Rez\.Drawables\.(\w+)\s*,\s*Rez\.JsonData\.(\w+)(?:\s*,\s*(\d+))?", b)
 
-    starts = [int(x) for x in re.findall(r"\d+", body("tierStart"))]
-    return pairs("opponents"), pairs("players"), starts
+    opp = rows("opponents")
+    levels = {js: int(l) for _, js, l in opp if l}
+    return [(b, j) for b, j, _ in opp], [(b, j) for b, j, _ in rows("players")], levels
 
 
 # ---------------------------------------------------------------- PNG
@@ -242,7 +252,8 @@ def check_version():
 
 
 def check_pokedex(entries):
-    opponents, players, starts = pokedex_lists()
+    opponents, players, levels = pokedex_lists()
+    raw = load_pokedex_raw()
     drawables = {b.get("id") for b in load_xml(DATA / "drawables.xml")}
 
     for bmp, js in opponents + players:
@@ -256,24 +267,41 @@ def check_pokedex(entries):
         if js not in listed:
             fail("pokedex", f"data/pokedex.xml entry '{js}' is not listed in source/Pokedex.mc")
 
-    for _, js in opponents + players:
-        e = entries.get(js)
-        if e is None:
-            continue
-        if not (isinstance(e, list) and len(e) == 4 and isinstance(e[0], str)
-                and all(isinstance(v, int) for v in e[1:])):
-            fail("pokedex", f"'{js}' must be [name, number, dx, dy], got {e}")
+    def shape(js, n, what):
+        e = raw.get(js)
+        if e is not None and not (isinstance(e, list) and len(e) == n and isinstance(e[0], str)
+                                  and all(isinstance(v, int) for v in e[1:])):
+            fail("pokedex", f"'{js}' must be {what}, got {e}")
+    for _, js in opponents:
+        shape(js, 3, "[name, dx, dy]")
+    for _, js in players:
+        shape(js, 4, "[name, attack, dx, dy]")
     for _, js in players:
         e = entries.get(js)
         if e and isinstance(e[1], int) and not 0 <= e[1] <= 3:
             fail("pokedex", f"'{js}' has attack {e[1]}, expected 0-3")
 
-    if len(starts) != 5 or starts[0] != 0 or starts != sorted(starts):
-        fail("pokedex", f"tierStart() must be 5 increasing numbers from 0, got {starts}")
-    elif starts[-1] != len(opponents):
-        fail("pokedex", f"tierStart() ends at {starts[-1]} but opponents() lists {len(opponents)} pokemon")
-    elif any(starts[i] == starts[i + 1] for i in range(4)):
-        fail("pokedex", f"a tier has no opponent: tierStart() = {starts}")
+    # Opponent rows: [bitmap, data, level], by increasing level, Missingno last.
+    # A player at level L (4-100) picks among the CHOICES rows nearest L.
+    src = (ROOT / "source" / "Pokedex.mc").read_text()
+    missing = [js for _, js in opponents if js not in levels]
+    if missing:
+        fail("pokedex", f"opponents() rows without a level: {missing}")
+    order = [levels.get(js, 0) for _, js in opponents]
+    if order != sorted(order):
+        bad = next(i for i in range(1, len(order)) if order[i] < order[i - 1])
+        fail("pokedex", f"opponents() must go by increasing level: {opponents[bad][1]} (L{order[bad]}) "
+                        f"comes after L{order[bad - 1]}")
+    if not opponents or opponents[-1][1] != "missingno":
+        fail("pokedex", "Missingno must be the last opponents() row (Pokedex.missingnoIndex)")
+    elif levels.get("missingno") != 99 or any(l >= 99 for js, l in levels.items() if js != "missingno"):
+        fail("pokedex", "Missingno must be L99, above every other opponent")
+    m = re.search(r"const CHOICES = (\d+);", src)
+    choices = int(m.group(1)) if m else 0
+    if choices < 4:
+        fail("pokedex", f"CHOICES is {choices}: a player must always have at least 4 opponents to meet")
+    elif len(opponents) - 1 < choices:
+        fail("pokedex", f"only {len(opponents) - 1} opponents for CHOICES = {choices}")
 
     settings = load_xml(DATA / "settings.xml")
     values = []
@@ -544,7 +572,9 @@ def check_opponent_placement(fonts, layouts, entries):
 
 
 # Gen 1 evolutions: (from, to, level), by data/pokedex.xml id. Level is None for
-# stone and trade evolutions. Opponents are assumed to evolve as soon as they can.
+# stone and trade evolutions, which are assumed to happen by STONE_BY at the
+# latest (stones and trading come mid-game). Opponents evolve as soon as they can.
+STONE_BY = 35
 EVOLUTIONS = [
     ("bulbasaur", "ivysaur", 16), ("ivysaur", "venusaur", 32), ("charmander", "charmeleon", 16),
     ("charmeleon", "charizard", 36), ("squirtle", "wartortle", 16), ("wartortle", "blastoise", 36),
@@ -577,7 +607,7 @@ EVOLUTIONS = [
 def check_evolution_levels(entries):
     """No opponent is at or past the level it would evolve at, every evolved
     form is at least its evolution level, and a stone or trade evolution is
-    above its pre-evolution."""
+    above its pre-evolution, which stays under STONE_BY."""
     for a, b, lvl in EVOLUTIONS:
         if a not in entries or b not in entries:
             fail("levels", f"EVOLUTIONS names {a if a not in entries else b}, which data/pokedex.xml lacks")
@@ -588,8 +618,11 @@ def check_evolution_levels(entries):
                 fail("levels", f"{na} is L{la}, but it evolves into {nb} at L{lvl}")
             if lb < lvl:
                 fail("levels", f"{nb} is L{lb}, below the L{lvl} it evolves at")
-        elif lb <= la:
-            fail("levels", f"{nb} is L{lb}, not above its pre-evolution {na} (L{la})")
+        else:
+            if lb <= la:
+                fail("levels", f"{nb} is L{lb}, not above its pre-evolution {na} (L{la})")
+            if la >= STONE_BY:
+                fail("levels", f"{na} is L{la}, but it would have become {nb} by L{STONE_BY}")
 
 
 def check_pokeballs(fonts, layouts, entries):

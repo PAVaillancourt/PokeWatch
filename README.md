@@ -21,7 +21,7 @@ Only the opponent and the player's pokemon on screen are loaded in memory, so ad
 ## Checks and tests
 
 - `tools/check.py` – fast checks, no simulator: every drawn string has its glyphs, text fits every layout, sprites keep their outlines and reds, every device has a layout, the pokedex and settings agree, versions match. Run it after any change to fonts, sprites, layouts, pokedex or the manifest.
-- `tools/test.sh [size]` – Monkey C unit tests (`source/tests/`) in the simulator: levels, opponent tiers, clock, health bars, pokedex loading, timer and battle reset.
+- `tools/test.sh [size]` – Monkey C unit tests (`source/tests/`) in the simulator: levels, opponent choice, clock, health bars, pokedex loading, timer and battle reset.
 - `tools/sim.sh [size|all]` – runs the face in the simulator for one screen size, or all of them.
 
 `tools/check.py` runs before every push once the hook is enabled (once per clone):
