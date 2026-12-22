@@ -7,5 +7,5 @@
 	
 	<property id="ShowSteps" type="boolean">false</property>
 
-	<property id="AppVersion" type="string">1.6.0</property>
+	<property id="AppVersion" type="string">1.6.1</property>
 </properties>
