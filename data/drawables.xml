@@ -187,7 +187,11 @@
     <bitmap id="omastar" filename="../resources/drawables/frlg/omastar.png" automaticPalette="true" dithering="none" />
     <bitmap id="kabuto" filename="../resources/drawables/frlg/kabuto.png" automaticPalette="true" dithering="none" />
     <bitmap id="kabutops" filename="../resources/drawables/frlg/kabutops.png" automaticPalette="true" dithering="none" />
+    <!-- Wing and tail tips trimmed to fit the smallest screens -->
+    <bitmap id="aerodactyl" filename="../resources/drawables/frlg/aerodactyl.png" automaticPalette="true" dithering="none" />
     <bitmap id="snorlax" filename="../resources/drawables/frlg/snorlax.png" automaticPalette="true" dithering="none" />
+    <!-- Wing tips trimmed to fit the smallest screens -->
+    <bitmap id="articuno" filename="../resources/drawables/frlg/articuno.png" automaticPalette="true" dithering="none" />
     <bitmap id="zapdos" filename="../resources/drawables/frlg/zapdos.png" automaticPalette="true" dithering="none" />
     <bitmap id="moltres" filename="../resources/drawables/frlg/moltres.png" automaticPalette="true" dithering="none" />
     <bitmap id="dratini" filename="../resources/drawables/frlg/dratini.png" automaticPalette="true" dithering="none" />

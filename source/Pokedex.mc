@@ -178,7 +178,9 @@ module Pokedex {
             Rez.Drawables.flareon, Rez.JsonData.flareon,
             Rez.Drawables.omastar, Rez.JsonData.omastar,
             Rez.Drawables.kabutops, Rez.JsonData.kabutops,
+            Rez.Drawables.aerodactyl, Rez.JsonData.aerodactyl,
             Rez.Drawables.snorlax, Rez.JsonData.snorlax,
+            Rez.Drawables.articuno, Rez.JsonData.articuno,
             Rez.Drawables.zapdos, Rez.JsonData.zapdos,
             Rez.Drawables.moltres, Rez.JsonData.moltres,
             Rez.Drawables.dragonite, Rez.JsonData.dragonite,
@@ -191,7 +193,7 @@ module Pokedex {
 
     // First opponent of each tier, plus the total count.
     function tierStart() {
-        return [0, 21, 94, 149, 150];
+        return [0, 21, 94, 151, 152];
     }
 
     // Player pokemon as [bitmap, data] pairs, in YourPokemon setting order.

@@ -163,7 +163,9 @@
     <jsonData id="flareon">["Flareon", 50, 3, 12]</jsonData>
     <jsonData id="omastar">["Omastar", 40, 4, 6]</jsonData>
     <jsonData id="kabutops">["Kabutops", 40, -1, -1]</jsonData>
+    <jsonData id="aerodactyl">["Aerodactyl", 48, -5, 2]</jsonData>
     <jsonData id="snorlax">["Snorlax", 53, -5, 2]</jsonData>
+    <jsonData id="articuno">["Articuno", 60, -6, -1]</jsonData>
     <jsonData id="zapdos">["Zapdos", 60, -6, -1]</jsonData>
     <jsonData id="moltres">["Moltres", 60, -5, -2]</jsonData>
     <jsonData id="dragonite">["Dragonite", 55, -1, -6]</jsonData>
