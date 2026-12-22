@@ -11,6 +11,8 @@ Each check guards against a bug that shipped once:
   sprites    colors that snap to the wrong palette entry: near-black
              outlines turning grey, reds turning pink (1.6.0 Charizard)
   layouts    text box lines and HUD names fit on every screen size
+  placement  opponent sprites stay on screen and off the time, date,
+             steps, their name/level/HP and the player's name
   devices    every product in manifest.xml has a layout for its screen
   pokedex    data/pokedex.xml, source/Pokedex.mc and the settings agree
   version    manifest.xml and the AppVersion property agree
@@ -324,6 +326,11 @@ def check_fonts(fonts, layouts, entries):
         if f.missing_from_file:
             fail("fonts", f"{f.id}: filter lists {''.join(sorted(f.missing_from_file))!r}, "
                           f"which {f.path.name} has no glyph for")
+        # The resource compiler silently drops characters above 255 (seen with
+        # ♀ and ♂, which now live on ª and º).
+        high = sorted(chr(c) for c in f.glyphs if c > 255)
+        if high:
+            fail("fonts", f"{f.path.name} has glyphs above 255, which the compiler drops: {''.join(high)!r}")
 
     def need(font_id, texts, what):
         font = fonts[font_id]
@@ -477,6 +484,63 @@ def check_devices(layouts):
             fail("devices", f"{p}: monochrome screens are not supported")
 
 
+def opponent_obstacles(fonts, L, name):
+    """Rectangles (x0, y0, x1, y1), inclusive, an opponent sprite must not touch."""
+    W = L["W"]
+    small = L["SMALL_FONTS"]
+    name_font = fonts["pokeTextMediumSmall" if small else "pokeTextMedium"]
+    text = fonts["pokeTextSmall"]
+    tw = fonts["pokeTime"].width("00:00")
+    rects = [
+        (W // 2 - tw // 2, L["TIME_Y"], W // 2 + tw // 2, L["TIME_Y"] + fonts["pokeTime"].line_height - 1),
+        (W // 2 - 50, L["DATE_Y"], W // 2 + 50, L["DATE_Y"] + text.line_height - 1),      # "Octobre 31"
+        (W // 2 - 25, L["STEPS_Y"], W // 2 + 25, L["STEPS_Y"] + text.line_height - 1),    # "99999"
+    ]
+    x, y = L["OPP_HUD_X"], L["OPP_HUD_Y"]
+    rects.append((x, y, x + name_font.width(name.upper()) - 1, y + name_font.line_height - 1))
+    rects.append((x + 28, y + 15, x + 28 + text.width(":L100") - 1, y + 15 + text.line_height - 1))
+    rects.append((x + 3, y + 30, x + 27 + 78 - 1, y + 37))                                  # HP: and bar
+    sx, sy = L["SELF_HUD_X"], L["SELF_HUD_Y"]
+    rects.append((sx, sy, sx + name_font.width("W" * CUSTOM_NAME_MAX) - 1, sy + name_font.line_height - 1))
+    return rects
+
+
+def sprite_clash(L, mask, ox, oy, rects):
+    """First problem for the opaque pixels `mask` drawn at (ox, oy), or None."""
+    W, H = L["W"], L["H"]
+    for (x, y) in mask:
+        px, py = ox + x, oy + y
+        if L["ROUND"]:
+            if math.hypot(px + 0.5 - W / 2, py + 0.5 - H / 2) > W / 2 - 1:
+                return "goes off screen"
+        elif not (0 <= px < W and 0 <= py < H):
+            return "goes off screen"
+        for i, (x0, y0, x1, y1) in enumerate(rects):
+            if x0 - 1 <= px <= x1 + 1 and y0 - 1 <= py <= y1 + 1:
+                return ["covers the time", "covers the date", "covers the step count", "covers its name",
+                        "covers its level", "covers its HP bar", "covers the player's name"][i]
+    return None
+
+
+def sprite_mask(path):
+    w, h, px = read_png(path)
+    return [(x, y) for y in range(h) for x in range(w) if px[y * w + x][3] >= 128]
+
+
+def check_opponent_placement(fonts, layouts, entries):
+    opponents, _, _ = pokedex_lists()
+    files = {b.get("id"): b.get("filename") for b in load_xml(DATA / "drawables.xml")}
+    for bmp, js in opponents:
+        if js not in entries or bmp not in files:
+            continue
+        name, _, dx, dy = entries[js]
+        mask = sprite_mask(resource_path(files[bmp]))
+        for lname, L in sorted(layouts.items()):
+            problem = sprite_clash(L, mask, L["OPP_X"] + dx, L["OPP_Y"] + dy, opponent_obstacles(fonts, L, name))
+            if problem:
+                fail("placement", f"{lname}: {name} {problem} (offset {dx},{dy} in data/pokedex.xml)")
+
+
 # The 64-color palette of the 8-bit MIP watches (Vivoactive 3, fenix 6, ...)
 PALETTE_64 = [(r, g, b) for r in (0, 85, 170, 255) for g in (0, 85, 170, 255) for b in (0, 85, 170, 255)]
 
@@ -534,6 +598,7 @@ def main():
         check_fonts(fonts, layouts, entries)
         check_months(fonts)
         check_layouts(fonts, layouts, entries)
+        check_opponent_placement(fonts, layouts, entries)
         check_sprites()
     else:
         warn("resources", "resources/ is missing: font, layout and sprite checks skipped")

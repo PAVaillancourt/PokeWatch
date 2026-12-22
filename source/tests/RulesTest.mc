@@ -84,6 +84,10 @@ function testPokedexOpponents(logger) {
         Test.assertMessage(mon.name instanceof Lang.String && mon.name.length() > 0, "opponent " + i + " has no name");
         Test.assertMessage(mon.level >= 1 && mon.level <= 100, "opponent " + i + " level " + mon.level);
         Test.assertMessage(mon.bitmap != null, "opponent " + i + " has no bitmap");
+        var bdx = mon.ballX - Layout.OPP_X;
+        var bdy = mon.ballY - Layout.OPP_Y;
+        Test.assertMessage(bdx >= 0 && bdx <= 20 && bdy >= 0 && bdy <= 10,
+            "opponent " + i + " pokeball offset " + bdx + "," + bdy);
         mon = null;
     }
     for (var tier = 0; tier < 4; tier++) {

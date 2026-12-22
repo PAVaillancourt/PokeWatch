@@ -364,11 +364,11 @@ class PokeWatchView extends Ui.WatchFace {
     }
 
     function drawPokeBall(dc) {
-        dc.drawBitmap(opponent.x, opponent.y + 35, pokeball);
+        dc.drawBitmap(opponent.ballX, opponent.ballY + 35, pokeball);
     }
 
     function drawOpeningPokeBall(dc) {
-        dc.drawBitmap(opponent.x + 10, opponent.y + 35, pokeballOpening);
+        dc.drawBitmap(opponent.ballX + 10, opponent.ballY + 35, pokeballOpening);
     }
 
     function drawAttack(frame, dc) {
