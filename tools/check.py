@@ -14,6 +14,7 @@ Each check guards against a bug that shipped once:
   placement  opponent sprites stay on screen and off the time, date,
              steps, their name/level/HP and the player's name
   pokeballs  the same for both pokeballs, under every opponent
+  levels     opponent levels agree with their evolution levels
   devices    every product in manifest.xml has a layout for its screen
   pokedex    data/pokedex.xml, source/Pokedex.mc and the settings agree
   version    manifest.xml and the AppVersion property agree
@@ -542,6 +543,55 @@ def check_opponent_placement(fonts, layouts, entries):
                 fail("placement", f"{lname}: {name} {problem} (offset {dx},{dy} in data/pokedex.xml)")
 
 
+# Gen 1 evolutions: (from, to, level), by data/pokedex.xml id. Level is None for
+# stone and trade evolutions. Opponents are assumed to evolve as soon as they can.
+EVOLUTIONS = [
+    ("bulbasaur", "ivysaur", 16), ("ivysaur", "venusaur", 32), ("charmander", "charmeleon", 16),
+    ("charmeleon", "charizard", 36), ("squirtle", "wartortle", 16), ("wartortle", "blastoise", 36),
+    ("caterpie", "metapod", 7), ("metapod", "butterfree", 10), ("weedle", "kakuna", 7),
+    ("kakuna", "beedrill", 10), ("pidgey", "pidgeotto", 18), ("pidgeotto", "pidgeot", 36),
+    ("rattata", "raticate", 20), ("spearow", "fearow", 20), ("ekans", "arbok", 22),
+    ("pikachu", "raichu", None), ("sandshrew", "sandslash", 22), ("nidoranF", "nidorina", 16),
+    ("nidorina", "nidoqueen", None), ("nidoranM", "nidorino", 16), ("nidorino", "nidoking", None),
+    ("clefairy", "clefable", None), ("vulpix", "ninetales", None),
+    ("jigglypuff", "wigglytuff", None), ("zubat", "golbat", 22), ("oddish", "gloom", 21),
+    ("gloom", "vileplume", None), ("paras", "parasect", 24), ("venonat", "venomoth", 31),
+    ("diglett", "dugtrio", 26), ("meowth", "persian", 28), ("psyduck", "golduck", 33),
+    ("mankey", "primeape", 28), ("growlithe", "arcanine", None), ("poliwag", "poliwhirl", 25),
+    ("poliwhirl", "poliwrath", None), ("abra", "kadabra", 16), ("kadabra", "alakazam", None),
+    ("machop", "machoke", 28), ("machoke", "machamp", None), ("bellsprout", "weepinbell", 21),
+    ("weepinbell", "victreebel", None), ("tentacool", "tentacruel", 30),
+    ("geodude", "graveler", 25), ("graveler", "golem", None), ("ponyta", "rapidash", 40),
+    ("slowpoke", "slowbro", 37), ("magnemite", "magneton", 30), ("doduo", "dodrio", 31),
+    ("seel", "dewgong", 34), ("grimer", "muk", 38), ("shellder", "cloyster", None),
+    ("gastly", "haunter", 25), ("haunter", "gengar", None), ("drowzee", "hypno", 26),
+    ("krabby", "kingler", 28), ("voltorb", "electrode", 30), ("exeggcute", "exeggutor", None),
+    ("cubone", "marowak", 28), ("koffing", "weezing", 35), ("rhyhorn", "rhydon", 42),
+    ("horsea", "seadra", 32), ("goldeen", "seaking", 33), ("staryu", "starmie", None),
+    ("magikarp", "gyarados", 20), ("eevee", "vaporeon", None), ("eevee", "jolteon", None),
+    ("eevee", "flareon", None), ("omanyte", "omastar", 40), ("kabuto", "kabutops", 40),
+    ("dratini", "dragonair", 30), ("dragonair", "dragonite", 55),
+]
+
+
+def check_evolution_levels(entries):
+    """No opponent is at or past the level it would evolve at, every evolved
+    form is at least its evolution level, and a stone or trade evolution is
+    above its pre-evolution."""
+    for a, b, lvl in EVOLUTIONS:
+        if a not in entries or b not in entries:
+            fail("levels", f"EVOLUTIONS names {a if a not in entries else b}, which data/pokedex.xml lacks")
+            continue
+        (na, la), (nb, lb) = entries[a][:2], entries[b][:2]
+        if lvl is not None:
+            if la >= lvl:
+                fail("levels", f"{na} is L{la}, but it evolves into {nb} at L{lvl}")
+            if lb < lvl:
+                fail("levels", f"{nb} is L{lb}, below the L{lvl} it evolves at")
+        elif lb <= la:
+            fail("levels", f"{nb} is L{lb}, not above its pre-evolution {na} (L{la})")
+
+
 def check_pokeballs(fonts, layouts, entries):
     """The closed and opening pokeballs (drawn as in PokeWatchView.drawPokeBall
     and drawOpeningPokeBall) stay off the HUDs, the time and the screen edge."""
@@ -633,6 +683,7 @@ def main():
         check_layouts(fonts, layouts, entries)
         check_opponent_placement(fonts, layouts, entries)
         check_pokeballs(fonts, layouts, entries)
+        check_evolution_levels(entries)
         check_sprites()
     else:
         warn("resources", "resources/ is missing: font, layout and sprite checks skipped")
