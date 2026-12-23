@@ -146,3 +146,39 @@ function testWakeUpResetsBattleAndReusesTimer(logger) {
     view.onEnterSleep();
     return true;
 }
+
+// A new opponent once per wrist raise: redraws in low power mode or during a
+// battle keep it (picking on every redraw at the start of a battle made the
+// pokeball jump around).
+(:test)
+function testOneOpponentPerWake(logger) {
+    // Only the opponent choice matters here: drawing is clipped to a tiny
+    // full-color buffer (anti-aliased fonts need one), which saves memory.
+    var bmp = new Gfx.BufferedBitmap({:width => 8, :height => 8});
+    var dc = bmp.getDc();
+    var view = new PokeWatchView();
+    view.onLayout(dc);
+    view.onShow();
+    view.onUpdate(dc);
+    Test.assertMessage(view.opponent != null, "no opponent after the first draw");
+    var shown = view.opponentIdx;
+    for (var i = 0; i < 5; i++) {
+        view.onUpdate(dc);   // low power mode, once a minute
+    }
+    Test.assertEqual(view.opponentIdx, shown);
+
+    view.onExitSleep();
+    Test.assertMessage(view.pickOpponent, "waking up does not ask for a new opponent");
+    view.onUpdate(dc);
+    Test.assertMessage(!view.pickOpponent, "the new opponent was not picked");
+    shown = view.opponentIdx;
+    for (var i = 0; i < 100 && view.isAnimating; i++) {
+        view.onUpdate(dc);   // the whole battle, scene 0 included
+        Test.assertEqual(view.opponentIdx, shown);
+    }
+    view.onEnterSleep();
+    view.onUpdate(dc);       // the redraw on going to sleep
+    view.onUpdate(dc);
+    Test.assertEqual(view.opponentIdx, shown);
+    return true;
+}

@@ -35,6 +35,7 @@ class PokeWatchView extends Ui.WatchFace {
     // Pokemon on screen (see Pokedex.mc)
     var opponent = null;
     var opponentIdx = -1;
+    var pickOpponent = true;  // a new opponent at the next draw
     var pokemonSelf = null;
     var attackBmp1 = null; // Thunderbolts, or small ember
     var attackBmp2 = null; // Big ember
@@ -112,9 +113,12 @@ class PokeWatchView extends Ui.WatchFace {
         drawSelf(dc);
         drawInfoBox(dc);
 
-        // Select opponent according to step progress
-        if (sceneIdx == 0) {
+        // A new opponent once per wrist raise. Picking on every redraw at the
+        // start of a battle made the pokeball jump around in low power mode
+        // (once a minute) and on brief wake-ups.
+        if (pickOpponent || opponent == null) {
             selectOpponent();
+            pickOpponent = false;
         }
 
         // No animation in low power mode
@@ -254,6 +258,7 @@ class PokeWatchView extends Ui.WatchFace {
         try {
             resetAnimation();
             isAnimating = true;
+            pickOpponent = true;
             if (timer == null) {
                 timer = new Timer.Timer();
             }
