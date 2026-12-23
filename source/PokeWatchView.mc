@@ -205,11 +205,16 @@ class PokeWatchView extends Ui.WatchFace {
                 if (yOffset < 100) {
                     drawOpponent(dc);
                     yOffset += 20;
+                    // Hide what slid below the ground, then redraw only what that
+                    // erased: anti-aliased text drawn twice turns bold.
+                    var maskY = opponent.y + opponent.bitmap.getHeight() + 10;
                     dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_WHITE);
-                    dc.fillRectangle(opponent.x, opponent.y + opponent.bitmap.getHeight() + 10, 70, 80);
+                    dc.fillRectangle(opponent.x, maskY, 70, 80);
                     dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_TRANSPARENT);
+                    dc.setClip(opponent.x, maskY, 70, 80);
                     drawSelf(dc);
                     drawInfoBox(dc);
+                    dc.clearClip();
                     sceneIdx--;
                 }
                 sceneRepeat2 = 3;
